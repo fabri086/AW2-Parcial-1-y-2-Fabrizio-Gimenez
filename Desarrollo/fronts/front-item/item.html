@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item</title>
+</head>
+<body>
+    <h1>Registros</h1>
+
+    <form id="form-registro">
+        <input type="text" name="nombre" placeholder="Nombre" required>
+        <input type="number" name="monto" placeholder="Monto" required>
+        <input type="number" name="contacto" placeholder="Contacto" required>
+        <button type="submit">Agregar</button>
+    </form>
+
+    <ul id="lista-registros"></ul>
+
+    <script>
+        const lista = document.getElementById('lista-registros')
+
+        async function cargarRegistros() {
+            const respuesta = await fetch('/api/v1/registros')
+            const datos = await respuesta.json()
+
+            lista.innerHTML = ''
+            datos.forEach(registro => {
+                const li = document.createElement('li')
+                li.textContent = `${registro.id} - ${registro.nombre} - $${registro.monto} - ${registro.contacto}`
+                lista.appendChild(li)
+            })
+        }
+
+        document.getElementById('form-registro').addEventListener('submit', async (event) => {
+            event.preventDefault()
+            const datos = Object.fromEntries(new FormData(event.target))
+
+            const respuesta = await fetch('/api/v1/registros', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datos)
+            })
+
+            if (respuesta.ok) {
+                event.target.reset()
+                cargarRegistros()
+            }
+        })
+
+        cargarRegistros()
+    </script>
+</body>
+</html>
